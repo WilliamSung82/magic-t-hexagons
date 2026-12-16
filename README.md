@@ -4,9 +4,21 @@
 
 Tile a regular hexagon of side $n$ by unit equilateral triangles. Label its $6n^2$ triangles with $1,2,\ldots,6n^2$ once each. Can every strip parallel to a side have the same sum, simultaneously in all three directions?
 
-**Exactly the positive even sides work.** At every odd side a single labelling attains the nearest possible integer on every strip and every prefix of strips in all three directions. The unit cells are triangles.
+## Research and Contributions
+
+We set out to resolve a question raised by Harborth and Krause in 2005 concerning the existence of magic T-hexagons of arbitrary even order.
+
+We extended the scope of the original problem to address a more general question. How close can we come to perfect balance when exact equality is impossible?
+
+Our work brings both cases together in a single theorem covering every positive integer side length. We establish the necessary and sufficient conditions for perfect equality and determine the optimal balance achievable in all remaining cases.
+
+We formalized and verified the results in Lean 4, with additional computational verification in Python.
+
+AI-assisted methods contributed to the development of the mathematical constructions and proofs, manuscript preparation, and computational verification.
 
 ## The result
+
+**Exactly the positive even sides work.** At every odd side a single labelling attains the nearest possible integer on every strip and every prefix of strips in all three directions. The unit cells are triangles.
 
 There are $2n$ strips per direction, with mean $M=3n(6n^2+1)/2$. All strip sums equal $M$ at even orders. At odd orders our labelling gives the following doubled errors for strip $j$, numbered from zero along three inward normals $120$ degrees apart.
 
@@ -46,9 +58,3 @@ python3 python/verify.py
 ~~~
 
 The last command checks the finite identities and tests orders 1 to 104. The single-cell command computes a label without generating the board. See the [generator guide](python/README.md).
-
-## Research leadership and AI assistance
-
-**Seokmin (William) Sung** led the research and set its direction from problem selection through verification. He set the goal of a general solution for every side length, required a formal proof in Lean, and directed the integration of the even and odd cases into a single theorem.
-
-AI tools assisted with developing the constructions and proofs, preparing the manuscript and code, and verifying the results in Lean and Python.
