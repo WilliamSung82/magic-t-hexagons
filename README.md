@@ -1,6 +1,6 @@
 # Magic T-hexagons and optimal strip sums
 
-**Seokmin (William) Sung** · 16 December 2026
+**Research led by Seokmin (William) Sung** · 16 December 2026
 
 Tile a regular hexagon of side $n$ by unit equilateral triangles. Label its $6n^2$ triangles with $1,2,\ldots,6n^2$ once each. Can every strip parallel to a side have the same sum, simultaneously in all three directions?
 
@@ -47,6 +47,8 @@ python3 python/verify.py
 
 The last command checks the finite identities and tests orders 1 to 104. The single-cell command computes a label without generating the board. See the [generator guide](python/README.md).
 
-## Contributions and scope
+## Research leadership and AI assistance
 
-Seokmin (William) Sung initiated and directed the project, requesting a general solution and a formal proof. OpenAI AI assistants developed the constructions and proofs, wrote the text and code, and ran the checks. The formal statements use strip coordinates. The geometric interpretation and correspondence between the implementations and the mathematical text are separate from the Lean kernel checks. This repository makes no claim of historical priority or peer review.
+**Seokmin (William) Sung** led the research and set its direction from problem selection through verification. He set the goal of a general solution for every side length, required a formal proof in Lean, and directed the integration of the even and odd cases into a single theorem.
+
+AI tools assisted with developing the constructions and proofs, preparing the manuscript and code, and verifying the results in Lean and Python.
