@@ -1,0 +1,543 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,top=24mm,bottom=23mm,headheight=22pt,headsep=11mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,xcolor,tikz,fancyhdr,fancyvrb,hyperref}
+\definecolor{ink}{HTML}{152E3C}
+\definecolor{sea}{HTML}{08756C}
+\definecolor{ocean}{HTML}{075450}
+\definecolor{lake}{HTML}{496B88}
+\definecolor{ice}{HTML}{94BAC9}
+\definecolor{sun}{HTML}{E6AE5A}
+\definecolor{umber}{HTML}{AF6923}
+\definecolor{fog}{HTML}{F1F4F3}
+\definecolor{powder}{HTML}{D7E5E6}
+\hypersetup{colorlinks=true,linkcolor=sea,urlcolor=sea,citecolor=sea,
+pdftitle={Magic T-hexagons and optimal strip sums},pdfsubject={Combinatorial constructions and Lean proofs.},
+pdfauthor={Seokmin (William) Sung}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{sea}MAGIC T-HEXAGONS}
+\fancyhead[R]{\sffamily\footnotesize\color{ink}Seokmin (William) Sung}
+\fancyfoot[L]{}
+\fancyfoot[R]{\sffamily\small\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{powder}\leaders\hrule height \headrulewidth\hfill}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\raggedbottom
+\newcommand{\appendixhead}[2]{{\sffamily\small\bfseries\color{sea}APPENDIX #1}\par{\LARGE\bfseries #2}\par\medskip}
+\newcommand{\subhead}[1]{\par\medskip{\sffamily\bfseries\color{sea}#1}\par}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Magic T-hexagons and optimal strip sums}
+\author{Seokmin (William) Sung}
+\date{16 December 2026}
+\begin{document}
+\color{ink}
+{\fontsize{20.74}{25}\selectfont\bfseries Magic T-hexagons and optimal strip sums\par}
+\vspace{2pt}
+{\large Seokmin (William) Sung\par}
+{\sffamily\small\color{sea}16 December 2026 \quad / \quad Contributions and verification in Section~\ref{sec:formal}}
+\medskip
+
+\textbf{Abstract.}
+Tile a regular hexagon of side $n$ with unit equilateral triangles and label them with $1,\ldots,6n^2$ once each. In 2005 Harborth and Krause asked whether all strips parallel to the sides can have the same sum for every even $n\ge8$. We answer this question by constructing a magic T-hexagon for every positive even $n$. How close can we come to equality when $n$ is odd? We give a single labelling for each odd $n$ in which every strip sum differs from the mean $M$ by exactly $1/2$ and the first $k$ strips sum to a nearest integer to $kM$ for every $k$. Both bounds are optimal and hold simultaneously in all three directions. We combine the two constructions in one theorem and verify it in Lean~4.
+
+\section{The result}\label{sec:main}
+Take an integer $n\ge1$ and tile a regular hexagon of side $n$ by unit equilateral triangles. Assign the numbers $1,\ldots,6n^2$ bijectively to these triangles. A \emph{strip} consists of all triangles between consecutive lattice lines parallel to a pair of opposite sides. There are $2n$ strips in each of three directions. Their lengths vary. Each direction partitions the board, giving mean strip sum
+\[
+ M=\frac{1+2+\cdots+6n^2}{2n}=\frac{3n(6n^2+1)}2 .
+\]
+A \emph{magic T-hexagon} is a labelling in which every strip has sum $M$. Number the strips from $0$ to $2n-1$ along the three inward normals at angles of $120^\circ$ to one another. Let $S_j$ denote the sum of strip $j$ in any one direction.
+
+\begin{theorem}\label{thm:all}
+A magic T-hexagon of positive integer side $n$ exists if and only if $n$ is even. More generally, for every $n$ there is a labelling with the same ordered sums in each direction, given by
+\begin{equation}\label{eq:pattern}
+ 2(S_j-M)=
+ \begin{cases}
+ 0 & n\text{ even},\\
+ (-1)^j & n\text{ odd},\ 0\le j\le n,\\
+ (-1)^{j-n} & n\text{ odd},\ n<j<2n.
+ \end{cases}
+\end{equation}
+Consequently each $S_j$ is a nearest integer to $M$, and for every $0\le k\le 2n$ the sum of the first $k$ strips is a nearest integer to $kM$.
+\end{theorem}
+
+For odd $n$ the mean is a half-integer. Equal strip sums are then impossible. In~\eqref{eq:pattern} the errors cancel in pairs $(2a,2a+1)$, including $(n-1,n)$ when $n$ is odd. Thus every even-length prefix is exact. For odd $k$ the error is zero at even orders and exactly $1/2$ in absolute value at odd orders. These are the smallest possible errors for integer totals. It remains to construct the labellings.
+
+\subhead{Proof strategy}
+We use the same coordinates for both parities. Splitting each strip into a row, a column and two diagonals gives two equations in six arrays. For even $n$ we arrange for the diagonal contributions to cancel in pairs except for one term. For odd $n$ the row sums required by that argument are impossible. We instead start with a periodic labelling and show that two replacement rows per array suffice to give the prescribed errors.
+
+\clearpage
+\section{Examples and earlier work}\label{sec:context}
+\begin{minipage}[c]{.43\linewidth}\centering\input{order2.tex}\end{minipage}\hfill
+\begin{minipage}[c]{.53\linewidth}
+\textbf{Figure 1.} Side 2. The first two strips contain five and seven cells, respectively. Their sums are
+\[
+\begin{aligned}
+14+20+8+22+11&=75,\\
+17+3+7+10+2+13+23&=75.
+\end{aligned}
+\]
+Direct addition checks the other ten strips. This settles the side-2 case.
+\end{minipage}
+
+\medskip
+\begin{minipage}[c]{.43\linewidth}\centering\input{order3.tex}\end{minipage}\hfill
+\begin{minipage}[c]{.53\linewidth}
+\textbf{Figure 2.} Side 3. Now $M=247.5$. In each direction the sums are
+\[
+248,\ 247,\ 248,\ 247,\ 247,\ 248.
+\]
+Each pair starting at an even index has total $495$. The two successive sums of $247$ show why the starting index matters. Appendix~A gives the labels in coordinate order.
+\end{minipage}
+
+\subhead{The question of Harborth and Krause}
+Harborth and Krause~\cite[Sec.~3, after Table~3]{HK} index hexagonal triangle boards by the number $N=2n$ of strips in each direction. They exhibit exact solutions at sides $2,4,6$ and ask about $N=4t$ for $t\ge4$, that is, all even sides from 8 onwards. A side-8 example appears in a 2004 archive of Baker's \emph{Hexagonia}~\cite{Baker}.
+
+Bauch~\cite[p.~237]{DMV} traces a 24-cell solution to his 1991 paper~\cite{B91} and writes $\mathrm{TV}(2n)$ for this board. See also his survey~\cite[pp.~20--22]{Bauch}. Baker and King~\cite{BK} show how equal strip sums force equal totals in the two triangle orientations. King and Baker~\cite{KB} also discuss counting at side 2 and balance. A 2022 Korean encyclopedia entry describes the puzzle as possible at even orders, without a general construction.\footnote{\href{https://ko.wikipedia.org/w/index.php?oldid=33219675}{Korean Wikipedia, \emph{Yukgakjin}, revision 33219675, 26 August 2022}, subsection \emph{Magic T-hexagon}.}
+
+The discrepancy $d^\triangle(N)$ of~\cite{HK} minimizes the largest absolute difference between a strip sum and its mean. Figures~15, 17 and 19 of~\cite{HK} attain $1/2$ at sides $1,3,5$. Theorem~\ref{thm:all} gives $d^\triangle(2n)=0$ for even $n$ and $1/2$ for odd $n$. The boards of odd index $N$ in~\cite{HK} lie outside this statement.
+
+\clearpage
+\section{Six arrays and the strip equations}\label{sec:geometry}
+Number the strips from 0 to $2n-1$ in each direction, with their normals at angles of $120^\circ$. The cells are indexed by
+\begin{equation}\label{eq:cells}
+ \mathcal T_n=\{(x,y,z)\in\{0,\ldots,2n-1\}^{3}:x+y+z\in\{3n-2,3n-1\}\}.
+\end{equation}
+Indeed the plane $x+y+z=3n$ cuts the cube $[0,2n]^3$ in a regular hexagon. Slice it by the integer coordinate planes and take the floors of the coordinates at each cell's interior. Inside a unit cube the three offsets from its lower corner sum to 1 or 2, giving one triangular section in either case. The two sums distinguish the orientations. Scaling lengths by $1/\sqrt2$ gives unit edges. Fixing a coordinate of a triple selects exactly one strip.
+
+Write $(x_0,x_1,x_2)=(x,y,z)$ in \eqref{eq:cells} and read direction subscripts modulo three. Put $X_i=2i$ and $Y_i=2i+1$ for $i=0,1,2$. Each is the index of an $n$ by $n$ array. For array $b=2i+\epsilon$ and indices $0\le t,s<n$, set
+\[
+ (p,q)=
+ \begin{cases}
+ (t,s),&\epsilon=0,\\
+ (s,t),&\epsilon=1 .
+ \end{cases}
+ \qquad
+ (x_i,x_{i+1},x_{i+2})=(n-1-p,\ n+q,\ n-1+p-q+\epsilon).
+\]
+The entries are in range and have the required sum. Conversely every valid triple has a coordinate below $n$ and a coordinate at least $n$. In cyclic order there is exactly one transition from the former to the latter. This recovers $i$. The sum recovers $\epsilon$, and the first two coordinates in that order recover $p,q$. This gives a bijection and proves the cell count.
+
+\begin{center}
+\begin{minipage}[c]{.46\linewidth}\centering\input{sectors.tex}\end{minipage}
+\begin{minipage}[c]{.46\linewidth}\centering\input{strip.tex}\end{minipage}
+\end{center}
+\textbf{Figure 3.} On the left, each of three rhombi gives two arrays according to triangle orientation. On the right, a strip at $n=6$ and $x_0=3$ splits into a row (teal), a column (blue) and two diagonals (two shades of gold). This is $L_0(2)$ in the notation below.
+
+Let $R_b,C_b,P_b,Q_b$ denote the sums in array $b$ over $t=h$, $s=h$, $s=t+h$ and $t=s+h+1$, respectively. All indices stay in range. Empty sums are zero. For each $i$ write
+\[
+ e=X_i,\qquad y=Y_i,\qquad x=X_{i+1},\qquad o=Y_{i+1}.
+\]
+Substitution in the coordinate map gives all strips, for $0\le h<n$,
+\begin{equation}\label{eq:lines}
+\begin{aligned}
+ L_i(h)&=R_e+C_y+P_x+Q_o &&(x_i=n-1-h),\\
+ H_i(h)&=R_o+C_x+P_y+Q_e &&(x_{i+2}=n+h).
+\end{aligned}
+\end{equation}
+
+The common argument $h$ is suppressed on the right. For coordinate $x_i$, the low strips are $L_i(h)$ and the high strips are $H_{i+1}(h)$.
+\clearpage
+\section{Even sides by diagonal cancellation}\label{sec:cancel}
+Let $n=2m$ with $m\ge2$. We give a construction using three fixed exchange patterns. First express the label at $(b,t,s)$ in terms of a signed odd integer $a_b(t,s)$ by
+\begin{equation}\label{eq:ab}
+ B_b(t,s)=6nt+\frac{6n+1+a_b(t,s)}2 .
+\end{equation}
+At each fixed $t$ we will use the $6n$ odd integers strictly between $-6n$ and $6n$ once across all arrays. This gives a full block of $6n$ consecutive labels.
+
+Write $\delta=2h+1-n$. In either strip of \eqref{eq:lines}, there are $4n-1-2h=3n-\delta$ terms. The sum of their $t$ indices is $3n(n-1)/2$. Indeed the row contributes $nh$, the column contributes $n(n-1)/2$ and the diagonals contribute the sums over $0,\ldots,n-1-h$ and $h+1,\ldots,n-1$. Inserting these totals in \eqref{eq:ab} shows that the strip has sum $M$ precisely when its $a$ entries sum to $(6n+1)\delta$.
+
+A bar interchanges $X_i,Y_i$ in each rhombus. Impose the reflection rule
+\begin{equation}\label{eq:opp}
+ a_b(t,s)=-a_{\bar b}(n-t,n-1-s)\qquad(1\le t<n).
+\end{equation}
+On the diagonal $s=t+h$, each term with $t>0$ has its mate on the other diagonal because $n-t=(n-1-s)+h+1$. The map is bijective onto that diagonal. Thus on the signed entries, $P_b+Q_{\bar b}=a_b(0,h)$.
+
+\begin{center}\input{diagonal.tex}\end{center}
+\textbf{Figure 4.} The signed entries of the two diagonals in Figure 3. The three pairs $17,-17$, $15,-15$ and $27,-27$ cancel. Only $-7$ remains. Row indices increase downwards.
+
+For each $i=0,1,2$ and $0\le h<n$, set
+\[
+ a_{X_{i+1}}(0,h)=6\delta+\operatorname{sgn}(\delta)(2i+1),\qquad
+ a_{Y_i}(0,h)=6\delta-\operatorname{sgn}(\delta)(2i+1).
+\]
+The surviving diagonal entry and the first entry in the column therefore sum to $12\delta$ in either strip. It suffices to give every row of $a$ sum zero and to make each column sum over $t>0$ equal to $(12m-11)\delta$.
+
+\clearpage
+\section{Three exchange patterns}\label{sec:rule}
+Vectors use the order $(X_0,Y_0,X_1,Y_1,X_2,Y_2)$. A bar on a vector exchanges adjacent components in those pairs. Adding a scalar to a vector adds it to every component.
+
+Row zero is already defined. For $1\le t<n$ specify the right half at $s=m+r$, $0\le r<m$, so $\delta=2r+1$. Fill the left half at $s=m-1-r$ by \eqref{eq:opp}. Give the indices $j=1,\ldots,m-1$ types in order by the words
+\[
+ \begin{array}{cl}
+ B(AB)^{(m-2)/2}& m\ \text{even},\\
+ *B(AB)^{(m-3)/2}& m\ \text{odd}.
+ \end{array}
+\]
+The exponents count repetitions. For $m=2,3,4,5$ the words are $B$, $*B$, $BAB$, $*BAB$. Equivalently, $j=1$ has type $*$ for odd $m$. Otherwise $j$ has type $A$ if $m-j$ is even and $B$ if $m-j$ is odd.
+
+\subhead{Two rows at a time}
+Fix $j$ with $1\le j<m$. Write $U,V$ for the six signed entries at column $m+r$ in rows $j,n-j$, respectively. Define
+\[
+ N=(1,11,3,9,5,7),\quad D=(1,7,3,11,5,9),\quad E=(1,7,11,3,9,5).
+\]
+At ordinary positions, $r>0$ and $r\ne j$, set
+\[
+ (U,V)=(12r,12r)+
+ \begin{cases}
+ (N,\bar N)& r<j,\\
+ (D,E)& r>j,\ r\text{ of type }A,\\
+ (\bar E,\bar D)&r>j,\ r\text{ of type }B.
+ \end{cases}
+\]
+
+If $r>j$, then $r\ge2$ rules out type $*$. At both $r=j$ and $r=0$ select the table column by the \emph{type of $j$}. Here $P,Q$ denote vectors. For each entry of $P,Q,F,G$ with magnitude greater than 11, increase its magnitude by $12(j-1)$ and keep its sign. Leave the other entries unchanged. Call the resulting vectors $P_j,Q_j,F_j,G_j$. Use $(P_j,Q_j)$ at $r=j$ and $(F_j,G_j)$ at $r=0$.
+\begin{center}
+\setlength{\tabcolsep}{5.5pt}
+\small
+\begin{tabular}{@{}c c c c@{}}
+\toprule
+&$A$&$B$&$*$\\\midrule
+$P$&$(13,-1,17,5,23,-3)$&$(15,13,19,5,-3,21)$&$(5,15,3,9,19,13)$\\
+$Q$&$(13,17,5,19,-3,21)$&$(1,13,5,17,21,-1)$&$(17,1,23,15,-1,7)$\\
+$F$&$(7,1,9,11,21,-15)$&$(9,3,-19,23,11,7)$&$(-21,21,17,23,7,-3)$\\
+$G$&$(-19,9,11,7,-15,23)$&$(15,11,23,-17,7,9)$&$(13,-11,9,5,11,19)$\\
+$K$&$(1,11,5,3,7,9)$&$(11,1,3,5,9,7)$&$(5,11,1,3,9,7)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\subhead{The middle row}
+In row $t=m$ use $12r+K$ for $r>0$, taking $K$ from the column for the \emph{type of $r$}. At $r=0$ use
+\[
+ L=\begin{cases}
+ (-11,-1,9,7,-5,-3)&m\text{ even},\\
+ (-3,1,-5,-9,-11,-7)&m\text{ odd}.
+ \end{cases}
+\]
+This specifies all entries of the board.
+
+\clearpage
+\section{All labels occur and the rows balance}\label{sec:row}
+For each $r$ call the six odd magnitudes $12r+1,12r+3,\ldots,12r+11$ block $r$. We must use both signs of each block once per row index across the six arrays.
+
+\subhead{Coverage}
+In row zero the six entries at $m+r$ are $12r+6$ plus $\pm1,\pm3,\pm5$. As $\delta$ changes sign, $a_b(0,m-1-r)=-a_b(0,m+r)$ in the same array. The middle row uses the same blocks because every $K$ and the componentwise magnitudes of either $L$ permute $1,3,5,7,9,11$.
+
+For $1\le j<m$, the two columns at radius $r$ in row $j$ contain $U$ and $-\bar V$ by \eqref{eq:opp}. At each ordinary position these give precisely the two signs of block $r$. In each column of the exchange table the list $P,F,-Q,-G$ consists of the 24 signed odd integers of magnitudes 1 through 23. For example, in column $A$ the entries coming from $P$ and $F$ are
+\[
+ 13,-1,17,5,23,-3,\quad 7,1,9,11,21,-15 .
+\]
+The two negated vectors contribute the other 12. Moving magnitudes above 11 out by $12(j-1)$ changes block 1 to block $j$ and leaves block 0 untouched. This supplies exactly the missing entries. The partner row $n-j$ follows by reflection. Formula~\eqref{eq:ab} now proves bijectivity.
+
+\subhead{Rows of signed entries}
+The first row has sum zero in each array by antisymmetry. For row $j$ sum $U-\bar V$ over the right half. Write $e=(-6,6,0,0,0,0)$. Ordinary positions before $j$ give zero. Those after $j$ give $e$ at type $A$ and $-e$ at type $B$, by subtracting the ordinary vectors. The two exchange positions together give
+\[
+ P_j+F_j-\overline{Q_j+G_j}=
+ \begin{cases}
+ e&j\text{ of type }A\text{ or }*,\\
+ 0&j\text{ of type }B .
+ \end{cases}
+\]
+This follows by adding in the table. For types $A,B$ the coefficients of $12(j-1)$ cancel componentwise. Type $*$ occurs only at $j=1$. After an $A$ or $*$ the remaining types read $B(AB)^k$. After a $B$ they read $(AB)^k$. Thus each row has sum zero, as does its reflected partner.
+
+In the middle row the right-half sum is invariant under the bar. Indeed $K_A+K_B$ is invariant and, for even and odd $m$ respectively, the initial vectors are
+\[
+ L+K_B=(0,0,12,12,4,4),\qquad
+ L+K_*+K_B=(13,13,-1,-1,7,7).
+\]
+The scalar terms are invariant as well. Reflection with a change of sign gives zero for the full row.
+
+\clearpage
+\section{The column sums}\label{sec:column}
+We compute the sum of the signed entries over $t>0$ at each right-half column $m+r$. The required value is $(12m-11)(2r+1)$.
+
+\subhead{Positive radii}
+Put $w=2r+1$. Each pair of rows with $j>r$ contributes $24r+12=12w$ per component. Suppose $r$ is of type $A$ or $B$. Call the first component distinguished for $A$ and the second for $B$. Adding the ordinary vectors and the exchanged vectors gives
+\[
+\begin{array}{c|cc}
+ &\text{distinguished}&\text{other five}\\\hline
+ j<r\ \text{(per pair)} &24r+2&24r+14\\
+ j=r\ \text{and middle row}&36r+3&24r+15
+\end{array}
+\]
+For the second line, add $P_r+Q_r+12r+K$. Two large entries move in the distinguished component and one in each of the others. Thus the first $r$ pairs and the middle row together give
+\[
+ (r-1)(24r+2)+36r+3=(r-1)(24r+14)+24r+15=(12r+1)w .
+\]
+At type $*$ we have $r=1$ and the triple gives 39 throughout, again $(12r+1)w$. Adding $12w(m-1-r)$ proves the required sum.
+
+\subhead{The central column of the right half}
+Put $W_T(j)=F_j+G_j$ at type $T$ and $u=(1,0,0,0,0,0)$. The table gives
+\[
+\begin{aligned}
+ W_A(j)&=(-12,10,20,18,6,8)-12(j-1)u,\\
+ W_B(j)&=(24,14,4,6,18,16)+12(j-1)u,\\
+ W_*(1)&=(-8,10,26,28,18,16).
+\end{aligned}
+\]
+Each $AB$ contributes $W_A(j)+W_B(j+1)=24$ in each component. At the start, $L+W_B(1)$ gives 13 for even $m$, and $L+W_*(1)+W_B(2)$ gives 25 for odd $m$. The result is $12m-11$ in both cases. For $C_b^+(s)=\sum_{t=1}^{n-1}a_b(t,s)$, \eqref{eq:opp} gives $C_b^+(m-1-r)=-C_{\bar b}^+(m+r)$. The two first-row terms then bring the signed sum to $(12m+1)\delta=(6n+1)\delta$ in either strip, giving $M$ by \eqref{eq:ab}.
+
+This proves the even part of Theorem~\ref{thm:all}. For instance, at $n=4$ the strip $x_0=0$, read from left to right in order of increasing $x_1-x_2$, gives
+\[
+ 22+21+78+43+83+67+92+91+85=582 .
+\]
+To find a single label, recover $(b,t,s)$ from the coordinates. At most one reflection is necessary. Away from rows 0 and $m$, the pair index is $j=\min(t,n-t)$. Its type and the relevant column rule are determined by parity and comparisons alone.
+
+\subhead{Finding the exchanges}
+Once the ordinary positions are chosen, the remaining constraints concern two blocks of signed digits. Their magnitudes must cover blocks 0 and $j$ once each with both signs. The prescribed row and column sums constrain how those digits can move. An integer constraint search using CP-SAT~\cite{Solver} supplied the three exchange patterns. The verification above uses just the entries printed in Section~\ref{sec:rule}.
+
+\clearpage
+\section{Odd sides and a periodic labelling}\label{sec:odd}
+For odd $n$ a row of $n$ odd signed entries cannot sum to zero. We therefore return to the common strip equations~\eqref{eq:lines} and allow the error in~\eqref{eq:pattern}. Appendix~A gives the small cases $n=1,3$. Here and below take odd $n\ge5$.
+
+\subhead{Start with a permutation}
+Use the six coefficients $E=(-5,5,3,-3,1,-1)$ in array order. Read $w=(1,-1,-1,1)$ periodically, starting at index zero. Set
+\[
+ g(0)=1,\qquad g(h)=w((h-n)\bmod4)\quad(h>0),\qquad
+ f(t,s)=(-1)^{\min(t,s)}g(|t-s|).
+\]
+For this part of the proof the initial labels are
+\begin{equation}\label{eq:base}
+ D_b(t,s)=\frac{7+E_b f(t,s)}{2},\qquad
+ B_b(t,s)=6nt+6s+D_b(t,s).
+\end{equation}
+At every $(t,s)$ the six digits $D_b$ permute $1,\ldots,6$. This already gives a bijection. Its strip sums, with $e,y,x,o$ as in Section~\ref{sec:geometry}, satisfy
+\begin{equation}\label{eq:deviation}
+ \begin{aligned}
+ 2L_i(h)-2M&=5(2h+1-n)+E_xg(h),\\
+ 2H_i(h)-2M&=5(2h+1-n)+E_yg(h).
+ \end{aligned}
+\end{equation}
+
+To see this, the numbers of cells and the sums of the two array indices on either strip are
+\[
+ \#=4n-1-2h,\qquad
+ \sum t=\frac{3n(n-1)}2,\qquad
+ \sum s=\frac{n(n-1)}2+(n-1)^2+2h .
+\]
+The first two counts were used in Section~\ref{sec:cancel}. For the last one the row and column give $n(n-1)/2$ and $nh$. The two diagonals give the sums over $h,\ldots,n-1$ and $0,\ldots,n-h-2$. Thus $12n\sum t+12\sum s+7\#-2M=5(2h+1-n)$.
+
+The signed terms $E_b f(t,s)$ from the row and column cancel by symmetry and opposite coefficients. On the two diagonals they alternate over lengths $n-h$ and $n-h-1$. After factoring out $E_x$ for $L$ or $E_y$ for $H$, the sum is $g(h)$ for even $h$, and $-g(h+1)=g(h)$ for odd $h$. This proves~\eqref{eq:deviation}.
+
+\subhead{Change only the first two rows}
+For the rest of the board retain~\eqref{eq:base}. In rows 0 and 1 put $U_b(h)$ and $6n+V_b(h)$, respectively, with column $h$. Each of $U,V$ must permute $1,\ldots,6n$ across the six arrays. Write
+\[
+ V_b(h)=6h+D_b(1,h)+Z_b(h),\qquad Z_b(n)=0 .
+\]
+We shall keep the total of row 1 fixed in each array. Since $g(0)=1$ and $g(h)+g(h+1)=0$ for odd $h$, twice the original row-zero sum in array $b$ is $6n^2+n+E_b$.
+
+\clearpage
+\section{The two replacement rows}\label{sec:patch}
+Put $m=n\bmod 4$, now either 1 or 3. For $0\le h\le n$ use the following table at phase $\rho=(h-n)\bmod 4$, with the overrides below. The triple $K(h)$ will specify the sums of pairs from $U$.
+\[
+\begin{array}{c|rrrrrr|rrr}
+\rho&\multicolumn{6}{c|}{Z(h)}&\multicolumn{3}{c}{K(h)}\\\hline
+0&0&0&0&0&0&0&5&5&3\\
+1&1&1&2&0&-2&-1&-4&1&1\\
+2&6&6&6&6&6&6&4&4&6\\
+3&-7&-7&-8&-6&-4&-5&15&10&10
+\end{array}
+\]
+Override $Z(0)$ by the zero vector if $m=1$. In either case $Z(n)=0$. Override $K(0)$ as follows, with the vector $A$ giving the required row totals in~\eqref{eq:oddrows}.
+\[
+\begin{array}{c|c|c}
+m&K(0)& A\\\hline
+1&(5,5,5)&(1,-1,1,-1,1,-1)\\
+3&(-3,0,-1)&(3,1,1,-3,1,-3)
+\end{array}
+\]
+For $m=1$ the first column of $V$ is $(1,6,5,2,4,3)$. For $m=3$ its first three columns are the rows of the left matrix below. For either $m$, each subsequent block of four columns starting at $h_0=m+4a$ gives the right matrix after subtracting $6h_0$ from every entry.
+\[
+\begin{pmatrix}
+7&2&4&5&1&3\\
+18&13&14&17&15&16\\
+6&11&9&8&12&10
+\end{pmatrix}
+\qquad
+\begin{pmatrix}
+6&1&2&5&3&4\\
+13&8&10&11&7&9\\
+19&24&23&20&22&21\\
+12&17&15&14&18&16
+\end{pmatrix}
+\]
+These follow from $f(1,0)=g(1)$ and $f(1,h)=-g(h-1)$ for $h>0$. At $m=1$, $g(0)=w(3)$, so the first four-column block follows the same rule. The entries of $V$ thus permute $1,\ldots,6n$. The initial $m$ columns and each four-column block separately have zero total correction in every array. Row 1 keeps its original sum.
+
+\subhead{What the first row must do}
+For each $i$, write $e=X_i$, $y=Y_i$, $x=X_{i+1}$ and $o=Y_{i+1}$. We will require
+\begin{equation}\label{eq:oddrows}
+ 2\sum_{h=0}^{n-1}U_b(h)=6n^2+n+A_b,\qquad
+ U_x(h)+U_y(h)=7h+\frac{5n-1}{2}+K_i(h).
+\end{equation}
+The first identity changes the total of row zero in array $b$ by $\sigma_b=(A_b-E_b)/2$. Put $\delta_h=1$ for $h=0$ and 0 otherwise. The changes in the four parts of $L_i(h)$ are
+\[
+\begin{array}{c|l}
+ R_e & \delta_h\sigma_e\\
+ C_y & U_y(h)-B_y(0,h)+Z_y(h)\\
+ P_x & U_x(h)-B_x(0,h)+Z_x(h+1)\\
+ Q_o & \delta_h Z_o(0).
+\end{array}
+\]
+The last change is possible only at $(t,s)=(1,0)$. The convention $Z_b(n)=0$ handles the shortest diagonal. For $H_i(h)$ exchange $x,y$ and $e,o$.
+
+\clearpage
+\section{Verifying the strip sums}\label{sec:oddlocal}
+The two replaced entries in row zero originally satisfied
+\[
+ 2\big(B_x(0,h)+B_y(0,h)\big)=24h+14+(E_x+E_y)g(h).
+\]
+Substitution into~\eqref{eq:deviation} gives the following errors, with $L_i$ and $H_i$ now denoting the corrected strip sums.
+\[
+\begin{aligned}
+ 2L_i(h)-2M &=2(K_i(h)+Z_y(h)+Z_x(h+1)+\delta_h\lambda_i)-10-E_yg(h),\\
+ 2H_i(h)-2M &=2(K_i(h)+Z_x(h)+Z_y(h+1)+\delta_h\mu_i)-10-E_xg(h),
+\end{aligned}
+\]
+where $\lambda_i=\sigma_e+Z_o(0)$ and $\mu_i=\sigma_o+Z_e(0)$. In particular the constant term comes from $5(2h+1-n)+14h+5n-1-(24h+14)=-10$.
+
+The required doubled errors at the low and high strips are $\eta_L(h)=(-1)^h$ and $\eta_H(h)=(-1)^h$ except that $\eta_H(0)=-1$. These are the two values in~\eqref{eq:pattern} at $j=n-1-h$ and $j=n+h$. Thus it suffices to check
+\begin{equation}\label{eq:oddshort}
+\begin{aligned}
+ 2(K_i(h)+Z_y(h)+Z_x(h+1)+\delta_h\lambda_i)&=10+E_y g(h)+\eta_L(h),\\
+ 2(K_i(h)+Z_x(h)+Z_y(h+1)+\delta_h\mu_i)&=10+E_x g(h)+\eta_H(h).
+\end{aligned}
+\end{equation}
+
+\subhead{The entire sign check}
+For $h>0$ both errors are $-1$ at even phase and $+1$ at odd phase. In particular at $h=n-1$ the next correction is zero. Substitution in either side of \eqref{eq:oddshort} gives the following triples in order $i=0,1,2$.
+\[
+\begin{array}{l|rrr|rrr}
+&\multicolumn{3}{c|}{L}&\multicolumn{3}{c}{H}\\\hline
+h=0,\ m=1&16&8&10&12&10&4\\
+h=0,\ m=3&16&8&10&12&10&4\\
+h>0,\ \rho=0&14&6&8&12&10&4\\
+h>0,\ \rho=1&6&14&12&8&10&16\\
+h>0,\ \rho=2&4&12&10&6&8&14\\
+h>0,\ \rho=3&16&8&10&14&12&6\\
+\end{array}
+\]
+For example, at $m=3$, $h=0$, $i=0$ we have $K_0(0)=-3$, $\lambda_0=4$ and $\mu_0=1$. The two doubled quantities are $2(-3+1+6+4)=16$ and $2(-3+2+6+1)=12$. These comparisons cover all possible signs without a bound on $n$.
+
+\subhead{Why three entries suffice}
+Once $U_x(h)$ is known, the second identity of~\eqref{eq:oddrows} determines $U_y(h)$. The three pairs $(X_{i+1},Y_i)$ partition the six arrays. We can therefore specify the first row with three entries per column. It remains to choose them with no repeated labels and the six prescribed row totals.
+
+\clearpage
+\section{First-row tables at odd orders}\label{sec:oddtables}
+Write $n=16k+c$ with $k\ge0$, $c\in\{5,7,9,11,13,15,17,19\}$. This representation is unique for every odd $n\ge5$. Put $\ell=\lfloor c/4\rfloor$, so $n=m+4(4k+\ell)$. The column for $c$ in Appendix~A has $c+16$ records in the following order.
+
+\begin{enumerate}
+\item The first $m$ records are the singletons $h=0,\ldots,m-1$.
+\item For $u=0,1,2,3$ in order, put $H=m+u(4k+\ell)$. Read four records giving $h=H+j+4r$, with $j=0,1,2,3$ respectively and $0\le r<k$. Read the next $\ell$ records as singleton columns $h=H+4k+j$, $j=0,\ldots,\ell-1$.
+\end{enumerate}
+
+This partitions $0,\ldots,n-1$ even at $k=0$. Put $r=0$ in singletons. Each record gives three pairs $p_i/v_i$, with $i$ running from 0 to 2. Define
+\[
+ s_p=14p-2(p\bmod2),\qquad d_p=12+4(p\bmod2).
+\]
+For each $i$, with $x=X_{i+1}$ and $y=Y_i$, put
+\begin{equation}\label{eq:oddu}
+ U_x(h)=s_{p_i} k+v_i+d_{p_i}r,\qquad
+ U_y(h)=7h+(5n-1)/2+K_i(h)-U_x(h).
+\end{equation}
+At $n=5$ the first record gives $U(0)=(3,5,12,6,11,14)$ in array order. The first pair, for instance, has $U_2(0)=12$ and $U_1(0)=17-12=5$.
+
+\subhead{A repeated record}
+For $c=5$, record 01 has $h=1+4r$, $0\le r<k$. The first pair is $0/011$. Hence $U_2(h)=11+12r$. The phase is zero, so $K_0(h)=5$ and
+\[
+ U_1(h)=7(1+4r)+40k+12+5-(11+12r)=40k+13+16r .
+\]
+At $n=5$ this record is empty. At $n=37$, $k=2$ gives pairs $(11,93)$ and $(23,109)$ at columns 1 and 5.
+
+\subhead{From pairs to progressions}
+Write the position of a record as $h=ak+j+dr$, where $j$ now includes the constant part of $H$ when applicable. Now $a,d$ are multiples of four, and $j=0$ occurs only at the fixed first column. Hence $K_i(h)$ depends only on $c,j$. Set $s=s_{p_i}$, $v=v_i$ and let $e'=d_{p_i}$ in a repeated record or $e'=0$ in a singleton. Use triples $(a,b,d)$ for values $ak+b+dr$. A zero step represents one value with $r=0$. Otherwise $0\le r<k$. The two progressions of \eqref{eq:oddu} are
+\[
+ (s,v,e'),\qquad
+ \left(7a+40-s,\ 7j+(5c-1)/2+K_i(j)-v,\ 7d-e'\right),
+\]
+where $K_i(j)$ uses $c$ in place of $n$ and is evaluated periodically for positive $j$.
+
+Within a repeated record, $h$ increases by 4, so the prescribed pair sum increases by 28. We chose steps 12 and 16 and used CP-SAT~\cite{Solver} to find pairs with the given sums and the required six row totals. The printed data suffice to reconstruct them without rerunning the search.
+
+\clearpage
+\section{Verification for all parameters}\label{sec:checks}
+We now check that the first-row entries form exactly the required permutation and have the prescribed totals for every $k$.
+
+\begin{lemma}[Endpoint test]\label{lem:poly}
+Consider a list of progressions, each specified by $(a,b,d)$ of nonnegative integers. A positive step $d$ denotes the $k$ values $ak+b+dr$ for $0\le r<k$. A zero step denotes only $ak+b$. Let $D>0$ be a multiple of all positive steps. Use the following signed endpoints, where a pair $(s,u)$ represents exponent $sk+u$.
+\[
+\begin{array}{c|c|c|c}
+ &\text{positive}&\text{negative}&\text{range}\\ \hline
+ d>0 &(a,b+jd)&(a+d,b+jd)&0\le j<D/d\\
+ d=0 &(a,b)&(a,b+D)&\text{one pair}
+\end{array}
+\]
+If two lists have equal total signed multiplicity at every pair, they give identical multisets for all $k\ge0$.
+\end{lemma}
+\begin{proof}
+For fixed $k$, sum $X^v$ over the multiset. For a positive step, multiplication by $1-X^D$ changes that progression's contribution to
+\[
+ X^{ak+b}(1-X^{dk})\sum_{j=0}^{D/d-1}X^{jd}.
+\]
+This also holds for $k=0$. The singleton case is immediate. The products agree by hypothesis, and $1-X^D$ cancels in $\mathbb Z[X]$.
+\end{proof}
+
+\subhead{Applying the endpoint test}
+For each $c$, the $6(c+16)$ triples obtained in Section~\ref{sec:oddtables} satisfy $0\le a\le96-d$ and $1\le b\le6c+d$. In total there are 1,344 triples. Apply Lemma~\ref{lem:poly} with $D=48$ separately to the list for each $c$. Their positive steps are 12 and 16. For comparison, the interval $1,\ldots,96k+6c$ has positive endpoint pairs $(0,1+j)$ and negative pairs $(96,6c+1+j)$ for $0\le j<48$. The signed multiplicities agree for every pair. This establishes the required permutation of $1,\ldots,6n$.
+
+For a progression $(a,b,d)$, twice the sum of its entries is
+\[
+ \begin{cases}
+ (2a+d)k^2+(2b-d)k,&d>0,\\
+ 2ak+2b,&d=0.
+ \end{cases}
+\]
+In each of the 48 array sums, the coefficients of $k^2,k,1$ are $1536$, $192c+16$ and $6c^2+c+A_b$, respectively. The resulting polynomial is $6n^2+n+A_b$. These comparisons use all 224 records of Appendix~A.
+
+\subhead{A finite check for each table}
+In detail, initialize an integer counter on pairs to zero. For each triple, increment its positive endpoints and decrement its negative endpoints using Lemma~\ref{lem:poly}. Subtract the signed endpoints of the target interval. All counts must vanish. Independently accumulate the three polynomial coefficients above in each of six rows and compare with their stated targets. The tests involve only integers from the tables and their indices. No numerical value of $k$ is substituted.
+
+Thus~\eqref{eq:oddrows} holds, so Section~\ref{sec:oddlocal} proves~\eqref{eq:pattern} for every odd $n\ge5$. The lists in Appendix~A give the same profile directly for $n=1,3$. Together with the even construction and the integrality bound from Section~\ref{sec:main}, this proves Theorem~\ref{thm:all}.\hfill$\square$
+
+\clearpage
+\section{Reproducibility and contributions}\label{sec:formal}
+The accompanying repository~\cite{Code} contains the Lean and Python sources. The formalization uses Lean~4.34.1~\cite{Lean} and Mathlib v4.34.1~\cite{Mathlib}. Section~\ref{sec:geometry} gives the geometric interpretation of the triples in~\eqref{eq:cells}, which are the starting point of the formal proofs.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\texttt{Hex.magicT\_short} & Exact orders and sums by paired rows\\
+\texttt{Hex.magicT\_odd} & Eight odd families and the two small cases\\
+\texttt{Hex.magicT\_profile} & The same ordered sums on all three axes\\
+\texttt{Hex.magicT\_optimal} & Simultaneous strip and prefix errors\\
+\texttt{Hex.rounded\_lower\_bound} & The integer lower bound
+\end{tabular}
+\end{center}
+The file \texttt{Audit.lean} restates the result by scanning the entire box of triples. The axiom audit accepts only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. A fresh kernel replay succeeded. The repository also provides a second proof for even orders, \texttt{Hex.magicT\_spectrum}. The main profile theorem uses the shorter construction.
+
+The script \texttt{magic\_t.py} generates any requested triangle directly. The script \texttt{verify.py} checks the finite identities by integer arithmetic and checks all cells, strips and prefixes at orders 1 through 104. The checks on examples supplement the proofs for every order.
+
+\subhead{Research and contributions}
+\textbf{Seokmin (William) Sung} led the research and broadened its scope from the even-order existence question of Harborth and Krause~\cite{HK} to optimal strip sums at every order. We asked whether a single labelling could attain the smallest possible error both for each strip and for every initial segment of strips in all three directions. Theorem~\ref{thm:all} answers both questions.
+
+We formalized the theorem in Lean~4 and checked the constructions in Python. AI tools assisted in developing the constructions and proofs, preparing the manuscript and code, and verifying the results.
+\begingroup
+\footnotesize
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1.4pt}
+\bibitem{HK} H. Harborth and S. Krause, \href{https://www.researchgate.net/publication/268858445_Magic_Euclidean_gameboards}{Magic Euclidean Gameboards}, \emph{Congressus Numerantium} \textbf{173} (2005), 97--108.
+\bibitem{Baker} J. Baker, \href{https://web.archive.org/web/20041001131512/http://naturalmaths.com.au/hexagonia/t-hex8.htm}{The Magic T-Hexagon of side 8}, \emph{Hexagonia}, archived 1 October 2004.
+\bibitem{DMV} H.-F. Bauch, \href{https://doi.org/10.1515/dmvm-2012-0093}{Das Jubil\"aum des magischen Sechsecks}, \emph{Mitteilungen der DMV} \textbf{20} (2012), 236--240.
+\bibitem{B91} H.-F. Bauch, Magische Figuren in Parketten, \emph{Mathematische Semesterberichte} \textbf{38} (1991), 99--115. Cited via~\cite[p.~237]{DMV}.
+\bibitem{Bauch} H.-F. Bauch, \href{https://www.oemg.ac.at/IMN/imn219.pdf\#page=19}{125 Jahre magisches Sechseck}, \emph{Internationale Mathematische Nachrichten} \textbf{219} (2012), 13--24.
+\bibitem{BK} J. Baker and D. King, \href{https://www.mi.sanu.ac.rs/vismath/baker/index.html}{The use of visual schema to find properties of a hexagon}, \emph{Visual Mathematics} \textbf{6} (2004), no.~3.
+\bibitem{KB} D. King and J. Baker, \href{https://doi.org/10.1017/S002555720017963X}{Magic Hexagons --- Magic Moments}, \emph{The Mathematical Gazette} \textbf{90} (2006), 235--248. Publisher's extract.
+\bibitem{Solver} L. Perron, F. Didier and S. Gay, \href{https://doi.org/10.4230/LIPIcs.CP.2023.3}{The CP-SAT-LP Solver}, \emph{CP 2023}, LIPIcs \textbf{280} (2023), article 3.
+\bibitem{Lean} L. de Moura and S. Ullrich, \href{https://doi.org/10.1007/978-3-030-79876-5_37}{The Lean 4 Theorem Prover and Programming Language}, \emph{CADE 28}, LNCS \textbf{12699} (2021), 625--635.
+\bibitem{Mathlib} The mathlib Community, \href{https://doi.org/10.1145/3372885.3373824}{The Lean Mathematical Library}, \emph{CPP 2020}, 367--381.
+\bibitem{Code} Seokmin (William) Sung, \href{https://github.com/WilliamSung82/magic-t-hexagons}{Magic T-hexagons and optimal strip sums}, Lean and Python sources, \href{https://github.com/WilliamSung82/magic-t-hexagons/tree/79cc0db19658961dbd2f8d11cac33d3e94aea279}{revision \texttt{79cc0db}}, 2026.
+\end{thebibliography}
+\endgroup
+\input{appendix.tex}
+\end{document}

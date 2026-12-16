@@ -2,6 +2,8 @@
 
 **Research led by Seokmin (William) Sung** · 16 December 2026
 
+[Read the paper (PDF)](paper/Magic-T-Hexagons.pdf) · [Browse the LaTeX source](paper/tex) · [Download the source (ZIP)](https://github.com/WilliamSung82/magic-t-hexagons/raw/refs/heads/main/paper/Magic-T-Hexagons-LaTeX.zip)
+
 Tile a regular hexagon of side $n$ by unit equilateral triangles. Label its $6n^2$ triangles with $1,2,\ldots,6n^2$ once each. Can every strip parallel to a side have the same sum, simultaneously in all three directions?
 
 ## Research and Contributions
