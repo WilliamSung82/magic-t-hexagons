@@ -1,0 +1,24 @@
+% Shared figure styles. Tints are light enough to carry black labels and to survive greyscale printing.
+\definecolor{figtealA}{RGB}{112,168,160}
+\definecolor{figtealB}{RGB}{188,217,211}
+\definecolor{figblueA}{RGB}{138,164,202}
+\definecolor{figblueB}{RGB}{203,216,235}
+\definecolor{figgoldA}{RGB}{208,160,84}
+\definecolor{figgoldB}{RGB}{239,214,160}
+\tikzset{
+  cell/.style={draw=black!60,line width=.3pt,line join=round},
+  plain/.style={fill=white},
+  tealA/.style={fill=figtealA}, tealB/.style={fill=figtealB},
+  blueA/.style={fill=figblueA}, blueB/.style={fill=figblueB},
+  goldA/.style={fill=figgoldA}, goldB/.style={fill=figgoldB},
+  shade/.style={fill=black!30}, pale/.style={fill=black!12},
+  outline/.style={draw=black,line width=.7pt,line join=round},
+  lab/.style={font=\small,inner sep=0pt},
+  labs/.style={font=\footnotesize,inner sep=0pt},
+  labxs/.style={font=\scriptsize,inner sep=0pt},
+  idx/.style={font=\scriptsize,text=black!75,inner sep=0pt},
+  figtitle/.style={font=\small},
+  seclab/.style={fill=white,draw=black!60,line width=.3pt,inner sep=2.5pt,font=\footnotesize},
+  celldot/.style={fill=black},
+  cutline/.style={draw=black,line width=.7pt,dash pattern=on 3pt off 2pt},
+}

@@ -1,62 +1,94 @@
 # Magic T-hexagons and optimal strip sums
 
-**Research led by Seokmin (William) Sung** · 16 December 2026
+**Seokmin (William) Sung** · v2 · 19 December 2026
 
-[Read the paper (PDF)](paper/Magic-T-Hexagons.pdf) · [Browse the LaTeX source](paper/tex) · [Download the source (ZIP)](https://github.com/WilliamSung82/magic-t-hexagons/raw/refs/heads/main/paper/Magic-T-Hexagons-LaTeX.zip)
+[Paper (PDF)](paper/Magic-T-Hexagons.pdf) · [LaTeX source](paper/tex/C-minimalist.tex) · [LaTeX archive](paper/Magic-T-Hexagons-LaTeX.zip) · [Lean proofs](lean/Hex/Count.lean) · [Zenodo](https://doi.org/10.5281/zenodo.25412929)
 
-Tile a regular hexagon of side $n$ by unit equilateral triangles. Label its $6n^2$ triangles with $1,2,\ldots,6n^2$ once each. Can every strip parallel to a side have the same sum, simultaneously in all three directions?
+We label the unit triangles of a regular hexagon of side n with the integers from 1 through 6n². Every strip in each of the three directions must have the same sum. We count two labellings as one when rotating or reflecting the board takes one to the other.
 
-## Research and Contributions
+## Results and limits
 
-We set out to resolve a question raised by Harborth and Krause in 2005 concerning the existence of magic T-hexagons of arbitrary even order.
+- **Sections 1–12** give a magic labelling exactly at positive even orders. At every positive odd order, a single labelling attains the optimal error on individual strips and on every initial segment in each direction.
+- **Sections 13–14** give an exact finite formula for the unrestricted count. Sorting the two labels of each lozenge leaves one orientation bit. The bits fall into independent groups, one per cut. The same cut sizes occur in any fixed lozenge tiling. With one allocation fixed, the factors are one-dimensional subset sums. The remaining outer sum has (6n²)! / 2^(3n²) terms.
+- **Sections 15–16** count all completions of the constructed board for even n ≥ 4 when labels above 6n stay fixed. Independent changes to other rows give a further lower bound.
+- **Sections 17–18** describe the formal and computational checks. The unrestricted total at side four remains undetermined.
 
-We extended the scope of the original problem to address a more general question. How close can we come to perfect balance when exact equality is impossible?
+| Side | Exact completions with labels above 6n fixed | Unrestricted classes |
+|---:|---:|---:|
+| 2 | Construction for this family starts at 4 | 59,674,527, reproduced from King and Baker |
+| 4 | 90,576 | At least 90,576 |
+| 6 | 119,526,960 | At least 45,898,352,640 |
+| 8 | 190,019,274,480 | At least 10,759,481,140,885,585,920 |
 
-Our work brings both cases together in a single theorem covering every positive integer side length. We establish the necessary and sufficient conditions for perfect equality and determine the optimal balance achievable in all remaining cases.
+The side-two benchmark is [King and Baker, Mathematical Gazette 90 (2006), Table 2](https://doi.org/10.1017/S002555720017963X). Long's [magic-square preprint, page 7](https://hexagonmath.org/pdf/2612.02747v1#page=7) also uses adjacent swaps and prefix deficits. Here every triangle belongs to a pair and the orientation variables are partitioned among all three axes. See the paper for further related work.
 
-We formalized and verified the results in Lean 4, with additional computational verification in Python.
+## Checking the proofs
 
-AI-assisted methods contributed to the development of the mathematical constructions and proofs, manuscript preparation, and computational verification.
+The paper cites [revision `34b961a`](https://github.com/WilliamSung82/magic-t-hexagons/tree/34b961ad16bde27c81a3ae11a7869dd1db8f648d) for the Lean proofs and the Python and C++ programs. The same code is included in this release.
 
-## The result
-
-**Exactly the positive even sides work.** At every odd side a single labelling attains the nearest possible integer on every strip and every prefix of strips in all three directions. The unit cells are triangles.
-
-There are $2n$ strips per direction, with mean $M=3n(6n^2+1)/2$. All strip sums equal $M$ at even orders. At odd orders our labelling gives the following doubled errors for strip $j$, numbered from zero along three inward normals $120$ degrees apart.
-
-$$
-2(S_j-M)=\begin{cases}(-1)^j&0\le j\le n,\\(-1)^{j-n}&n<j<2n.\end{cases}
-$$
-
-Successive pairs starting at an even index sum to $2M$. Thus every prefix of $k$ strips has a total as close to $kM$ as integrality permits. At side 2 all twelve strips sum to 75. At side 3 the sums in each direction are 248, 247, 248, 247, 247, 248.
-
-Harborth and Krause ask about board indices $N=4t$ for $t\ge4$ in [Magic Euclidean Gameboards](https://www.researchgate.net/publication/268858445_Magic_Euclidean_gameboards), Section 3, after Table 3. Their index is $N=2n$ here. This construction treats every positive side, including those indices. It gives an existence theorem and a labelling algorithm. Counting distinct solutions is a separate problem.
-
-## Check the formal proofs
-
-The [main result](lean/Hex/Optimal.lean) combines [paired rows for even sides](lean/Hex/Short.lean) with [eight families for odd sides](lean/Hex/OddOrders.lean). The [audit](lean/Audit.lean) checks the statement against a direct scan of all admissible cell triples. The package also gives a [second construction for even sides](lean/Hex/AllOrders.lean).
-
-Use [elan](https://lean-lang.org/install/) and Git. The project pins Lean 4.34.1 and Mathlib v4.34.1. Dependency setup needs internet access.
+Install Lean through [elan](https://lean-lang.org/install/) and use Git. Lean and Mathlib are pinned to v4.34.1. The first dependency setup requires internet access. Run the commands from this directory.
 
 ~~~sh
 cd lean
-lake exe cache get Mathlib.Algebra.BigOperators.Group.Finset.Basic Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Algebra.BigOperators.Group.List.Basic Mathlib.Data.Finset.Card Mathlib.Data.Finset.Prod Mathlib.Data.Finset.Range Mathlib.Data.List.Perm.Basic Mathlib.Tactic.Linarith Mathlib.Tactic.Ring
+lake exe cache get Mathlib.Algebra.BigOperators.Group.Finset.Basic Mathlib.Algebra.BigOperators.Group.Finset.Pi Mathlib.Algebra.BigOperators.Group.Finset.Sigma Mathlib.Algebra.BigOperators.Group.List.Basic Mathlib.Data.Finset.Card Mathlib.Data.Finset.Prod Mathlib.Data.Finset.Range Mathlib.Data.Fintype.BigOperators Mathlib.Data.Fintype.Perm Mathlib.Data.Fintype.Pi Mathlib.Data.Fintype.Prod Mathlib.Data.Fintype.Quotient Mathlib.Data.Fintype.Sigma Mathlib.Data.Fintype.Sum Mathlib.Data.List.Perm.Basic Mathlib.Tactic.Linarith Mathlib.Tactic.Ring
 lake build Hex
 lake env lean -DwarningAsError=true Audit.lean
 lake env leanchecker --fresh -v Hex
+cd ..
 ~~~
 
-The proof uses no external solver at verification time. The audit checks all declarations from the project modules and the audit statements against the standard axiom list. See the [Lean guide](lean/README.md).
+The audit checks the declarations for dependencies on axioms. It permits only `propext`, `Classical.choice` and `Quot.sound`.
 
-## Generate and check boards
+The theorem `Hex.Count.count_by_recurrence` counts actual equivalence classes of bijections on the triangular coordinate set. The factors in Lean use an exact subset recurrence. The manuscript also describes those factors with polynomial coefficients. `Hex.Count.paired_six_blocks` proves the block conclusion under the stated injectivity, range and pair-sum conditions. The fixed-exterior argument, its generating function, the full lower bound, the extension to arbitrary tilings and operation counts have written proofs. The C++ and Python calculations are separate from the Lean proof.
 
-With Python 3.9 or newer, run these commands from the repository root. No third-party Python packages are required.
+## Reproducing the numbers
+
+Python 3.9+ with its standard library is sufficient for the first four commands. The fifth needs a C++17 compiler, Clang or GCC, with thread support. Set CXX to the compiler executable if necessary.
 
 ~~~sh
-python3 python/magic_t.py 3 --check
-python3 python/magic_t.py 10 --check --csv side10.csv
-python3 python/magic_t.py 1000000 --cell 0 1000000 1999999
-python3 python/verify.py
+python3 -B python/verify.py
+python3 -B python/cuts.py
+python3 -B python/completions.py
+python3 -B python/switches.py
+python3 -B benchmark/check.py
 ~~~
 
-The last command checks the finite identities and tests orders 1 to 104. The single-cell command computes a label without generating the board. See the [generator guide](python/README.md).
+- The first program checks the construction tables and tests the resulting boards through side 104.
+- The cut test compares every orientation on 67 distinct side-two allocations, then checks samples at larger sizes. It does not iterate the entire unrestricted sum.
+- The completion program evaluates the constant term and constructs every accepted side-four completion. The switch tests check each local change separately.
+- The benchmark builds two side-two counters with different symmetry reductions. They share a half-board decomposition. It compares twelve bins against the published table after both searches finish. A third program checks all 79,626,240 remaining candidates at side four under the fixed-exterior restriction.
+
+## Constructing a board
+
+Run `python3 -B python/magic_t.py 12 --check` to generate and verify a side-twelve example. See the [Python guide](python/README.md) for single-cell queries and CSV export.
+
+## Building the paper
+
+Run the following from the repository root with Tectonic installed. In the standalone LaTeX archive the same files are in `source/`.
+
+~~~sh
+cd paper/tex
+tectonic C-minimalist.tex
+~~~
+
+## How to cite
+
+Sung, Seokmin (William). (2026). *Magic T-hexagons and optimal strip sums* (v2) [Preprint]. Zenodo. [https://doi.org/10.5281/zenodo.25412929](https://doi.org/10.5281/zenodo.25412929)
+
+~~~bibtex
+@misc{sung2026magicthexagons,
+  author = {Sung, Seokmin (William)},
+  title = {Magic {T}-hexagons and optimal strip sums},
+  year = {2026},
+  publisher = {Zenodo},
+  note = {Preprint, v2},
+  doi = {10.5281/zenodo.25412929},
+  url = {https://doi.org/10.5281/zenodo.25412929}
+}
+~~~
+
+The [original preprint (v1)](https://doi.org/10.5281/zenodo.25277430) covers the construction and optimal balance. Cite v2 for the enumeration and completion results.
+
+## Research and contributions
+
+Seokmin (William) Sung conceived and led this study. He set out to treat even and odd sides in a single theorem, then extended the inquiry to counting solutions up to rotation and reflection. He directed the formal verification in Lean and the computational checks. AI tools assisted in developing the constructions and proofs, writing the manuscript and code, and verifying the results.
