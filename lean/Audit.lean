@@ -127,6 +127,20 @@ end Audit
 #print axioms Hex.magicT_iff_even
 #print axioms Hex.magicT_spectrum
 
+#print axioms Hex.Count.paired_six_blocks
+#print axioms Hex.Count.count_by_recurrence
+#print axioms Hex.Count.count_by_subsets
+#print axioms Hex.Count.twelve_classes
+#print axioms Hex.Count.force_target
+#print axioms Hex.Count.no_odd_classes
+#print axioms Hex.Count.allocation_count
+#print axioms Hex.Count.fiber_size
+#print axioms Hex.Count.local_tests
+#print axioms Hex.Count.subsetCount_eq_dp
+#print axioms Hex.Count.local_delta
+#print axioms Hex.Count.symmetry_count
+#print axioms Hex.Count.labelled_count
+
 /- Check every declaration in every imported Hex module, including private
 helpers, table checks and direct witnesses, as well as the audit itself. -/
 open Lean in
@@ -139,7 +153,21 @@ run_cmd do
   for modName in env.header.moduleNames, data in env.header.moduleData do
     if (`Hex).isPrefixOf modName then
       decls := decls ++ data.constNames
-  for required in #[``Hex.magicT_short_exists, ``Hex.magicT_short, ``Hex.magicT_short_iff,
+  for required in #[
+      ``Hex.Count.paired_six_blocks,
+      ``Hex.Count.count_by_recurrence,
+      ``Hex.Count.count_by_subsets,
+      ``Hex.Count.twelve_classes,
+      ``Hex.Count.force_target,
+      ``Hex.Count.no_odd_classes,
+      ``Hex.Count.allocation_count,
+      ``Hex.Count.fiber_size,
+      ``Hex.Count.local_tests,
+      ``Hex.Count.subsetCount_eq_dp,
+      ``Hex.Count.local_delta,
+      ``Hex.Count.symmetry_count,
+      ``Hex.Count.labelled_count,
+      ``Hex.magicT_short_exists, ``Hex.magicT_short, ``Hex.magicT_short_iff,
       ``Hex.magicT_odd, ``Hex.magicT_profile, ``Hex.profile_pairs, ``Hex.profile_prefix,
       ``Hex.magicT_optimal, ``Hex.rounded_lower_bound, ``Hex.magicT_exists,
       ``Hex.magicT_iff_even, ``Hex.magicT_spectrum] do

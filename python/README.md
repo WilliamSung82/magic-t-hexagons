@@ -28,3 +28,11 @@ direction order. Only the first row needs these records.
 period comparisons, then checks every label, strip and prefix for
 orders 1–104. Checks stay active under `-O`. The general reduction to
 the finite identities is given in the manuscript.
+
+## Enumeration in this revision
+
+Run cuts.py for the orientation factors of fixed allocations, completions.py
+for the exact constant-term calculation with labels above 6n fixed, and
+switches.py for the independent local variations. The restricted counts
+give lower bounds on the total for even n ≥ 4. See the top-level README and
+Sections 13–18 of the manuscript for the precise scope.

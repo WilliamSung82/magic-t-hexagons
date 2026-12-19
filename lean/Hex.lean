@@ -1,4 +1,5 @@
 import Hex.Optimal
+import Hex.Count
 import Hex.AllOrders
 
 /-! The main proof uses paired rows for even orders and the odd families

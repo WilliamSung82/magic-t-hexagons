@@ -9,3 +9,4 @@ __pycache__/
 *.fls
 *.fdb_latexmk
 *.csv
+!benchmark/Gazette-2006-p239-Table2.csv
